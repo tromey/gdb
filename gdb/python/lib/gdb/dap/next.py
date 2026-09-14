@@ -82,9 +82,12 @@ def continue_request(*, threadId: int, singleThread: bool = False, **args):
     locked = _handle_thread_step(threadId, singleThread)
     # Unfortunately, the "-a" flag to "continue" does not work in
     # all-stop mode, so we have to check the mode here.
-    if locked or not gdb.parameter("non-stop"):
+    non_stop = gdb.parameter("non-stop")
+    if locked or not non_stop:
+        # Ensure we report the correct result.
+        non_stop = False
         cmd = "continue &"
     else:
         cmd = "continue -a &"
     exec_and_expect_stop(cmd)
-    return {"allThreadsContinued": not locked}
+    return {"allThreadsContinued": non_stop}
