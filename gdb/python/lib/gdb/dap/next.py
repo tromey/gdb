@@ -84,10 +84,11 @@ def continue_request(*, threadId: int, singleThread: bool = False, **args):
     # all-stop mode, so we have to check the mode here.
     non_stop = gdb.parameter("non-stop")
     if locked or not non_stop:
-        # Ensure we report the correct result.
-        non_stop = False
         cmd = "continue &"
     else:
         cmd = "continue -a &"
     exec_and_expect_stop(cmd)
-    return {"allThreadsContinued": non_stop}
+    # If non-stop is off, then we're in all-stop mode and continue
+    # affects all threads.  In non-stop mode, all threads are
+    # continued when LOCKED is false.
+    return {"allThreadsContinued": not non_stop or not locked}
