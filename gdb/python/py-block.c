@@ -581,7 +581,8 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_blocks);
 
 static PyMethodDef block_object_methods[] = {
   { "is_valid", blpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return true if this block is valid, false if not." },
   {NULL}  /* Sentinel */
 };
@@ -649,7 +650,8 @@ PyTypeObject block_object_type = {
 
 static PyMethodDef block_iterator_object_methods[] = {
   { "is_valid", blpy_iter_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return true if this block iterator is valid, false if not." },
   {NULL}  /* Sentinel */
 };

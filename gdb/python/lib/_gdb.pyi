@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from typing import Any, Callable, Optional, final
+from typing import Any, Callable, Iterator, Optional, final
 
 # The kind of callable used when pretty-printing.
 _pretty_printer = Callable[[Value], Optional[Any]]
@@ -21,7 +21,43 @@ _pretty_printer = Callable[[Value], Optional[Any]]
 # Frame filters.
 _frame_filters = dict[str, Any]
 
-class Block: ...
+@final
+class Block:
+    # Special methods.
+    def __iter__(self) -> BlockIterator: ...
+
+    # Read-only properties.
+    @property
+    def end(self) -> int: ...
+    @property
+    def global_block(self) -> Optional[Block]: ...
+    @property
+    def is_global(self) -> Optional[bool]: ...
+    @property
+    def is_static(self) -> Optional[bool]: ...
+    @property
+    def ranges(self) -> list[tuple[int, int]]: ...
+    @property
+    def start(self) -> int: ...
+    @property
+    def static_block(self) -> Optional[Block]: ...
+    @property
+    def superblock(self) -> Optional[Block]: ...
+    @property
+    def subblocks(self) -> list[Block]: ...
+
+    # Methods.
+    def is_valid(self) -> bool: ...
+
+@final
+class BlockIterator(Iterator[Symbol]):
+    # Special methods.
+    def __iter__(self) -> BlockIterator: ...
+    def __next__(self) -> Symbol: ...
+
+    # Methods.
+    def is_valid(self) -> bool: ...
+
 class LineTable: ...
 
 @final
