@@ -40,6 +40,21 @@ class Symtab:
     def static_block(self) -> Block: ...
 
 @final
+class Symtab_and_line:
+    # Read-only properties.
+    @property
+    def last(self) -> Optional[int]: ...
+    @property
+    def line(self) -> int: ...
+    @property
+    def pc(self) -> int: ...
+    @property
+    def symtab(self) -> Symtab: ...
+
+    # Methods.
+    def is_valid(self) -> bool: ...
+
+@final
 class TuiWindow:
     # Properties.
     title: str

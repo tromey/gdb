@@ -639,8 +639,9 @@ static gdb_PyGetSetDef sal_object_getset[] = {
 
 static PyMethodDef sal_object_methods[] = {
   { "is_valid", salpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
-Return true if this symbol table and line is valid, false if not." },
+    "is_valid($self)\n\
+--\n\n\
+Return True if this symbol table and line is valid, False if not." },
   {NULL}  /* Sentinel */
 };
 
