@@ -73,6 +73,7 @@ PYTHON_DIR = python
 PYTHON_INSTALL_DIR = $(DESTDIR)$(GDB_DATADIR)/$(PYTHON_DIR)
 PYTHON_FILE_LIST = \
 	_gdb.pyi \
+	_gdbevents.pyi \
 	gdb/__init__.py \
 	gdb/disassembler.py \
 	gdb/FrameDecorator.py \

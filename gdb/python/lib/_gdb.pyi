@@ -88,6 +88,8 @@ class BlockIterator(Iterator[Symbol]):
     # Methods.
     def is_valid(self) -> bool: ...
 
+class Breakpoint: ...
+
 class Color:
     # Special methods.
     def __init__(
@@ -117,6 +119,9 @@ class Frame: ...
 class Function:
     # Special methods.
     def __init__(self, name: str) -> None: ...
+
+class Inferior: ...
+class InferiorThread: ...
 
 @final
 class LineTable:
@@ -284,6 +289,8 @@ class Symtab_and_line:
     # Methods.
     def is_valid(self) -> bool: ...
 
+class TargetConnection: ...
+
 @final
 class TuiWindow:
     # Properties.
@@ -302,6 +309,90 @@ class TuiWindow:
 
 class Type: ...
 class Value: ...
+
+# Events
+class Event: ...
+
+class BreakpointEvent(StopEvent):
+    breakpoint: Breakpoint
+    breakpoints: list[Breakpoint]
+
+class ClearObjFilesEvent(Event):
+    progspace: Progspace
+
+class ConnectionEvent(Event):
+    connection: TargetConnection
+
+class ContinueEvent(ThreadEvent): ...
+
+class CorefileChangedEvent(Event):
+    inferior: Inferior
+
+class ExecutableChangedEvent(Event):
+    progspace: Progspace
+    reload: bool
+
+class ExitedEvent(Event):
+    exit_code: Optional[int]
+    inferior: Inferior
+
+class FreeObjFileEvent(Event):
+    objfile: Objfile
+
+class FreeProgspaceEvent(Event):
+    progspace: Progspace
+
+class GdbExitingEvent(Event):
+    exit_code: int
+
+class InferiorCallPostEvent(Event):
+    address: int
+    ptid: tuple[int, int, int]
+
+class InferiorCallPreEvent(Event):
+    address: int
+    ptid: tuple[int, int, int]
+
+class InferiorDeletedEvent(Event):
+    inferior: Inferior
+
+class MemoryChangedEvent(Event):
+    address: int
+    length: int
+
+class NewInferiorEvent(Event):
+    inferior: Inferior
+
+class NewObjFileEvent(Event):
+    new_objfile: Objfile
+
+class NewProgspaceEvent(Event):
+    progspace: Progspace
+
+class NewThreadEvent(ThreadEvent): ...
+
+class RegisterChangedEvent(Event):
+    frame: Frame
+    regnum: int
+
+class SelectedContextEvent(Event):
+    frame: Frame
+    inferior: Inferior
+    thread: InferiorThread
+
+class SignalEvent(StopEvent):
+    stop_signal: str
+
+class StopEvent(ThreadEvent):
+    details: dict[str, Any]
+
+class ThreadEvent(Event):
+    inferior_thread: InferiorThread
+
+class ThreadExitedEvent(ThreadEvent): ...
+
+class TuiEnabledEvent(Event):
+    enabled: bool
 
 # Global functions.
 def lookup_objfile(name: str, by_build_id: bool = ...) -> Objfile: ...
