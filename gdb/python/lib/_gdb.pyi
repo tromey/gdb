@@ -88,6 +88,17 @@ class BlockIterator(Iterator[Symbol]):
     # Methods.
     def is_valid(self) -> bool: ...
 
+class Color:
+    # Special methods.
+    def __init__(
+        self,
+        value: None | int | tuple[int, int, int] | str = None,
+        color_space: int | None = None,
+    ) -> None: ...
+
+    # Methods.
+    def escape_sequence(self, is_foreground: bool = ...) -> str: ...
+
 class Command:
     # Special methods.
     def __init__(

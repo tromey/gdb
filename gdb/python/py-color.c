@@ -205,7 +205,7 @@ colorpy_init (PyObject *self, PyObject *args, PyObject *kwds)
 	}
 
       if (value_obj == nullptr || value_obj == Py_None)
-	  obj->color = ui_file_style::color (colorspace, -1);
+	obj->color = ui_file_style::color (colorspace, -1);
       else if (PyLong_Check (value_obj))
 	{
 	  long value = -1;
@@ -294,7 +294,8 @@ static PyMethodDef color_methods[] =
 {
   { "escape_sequence", (PyCFunction) colorpy_escape_sequence,
     METH_VARARGS | METH_KEYWORDS,
-    "escape_sequence (is_foreground) -> str.\n\
+    "escape_sequence($self, is_foreground=...)\n\
+--\n\n\
 Return the ANSI escape sequence for this color.\n\
 IS_FOREGROUND indicates whether this is a foreground or background color."},
   {nullptr}
