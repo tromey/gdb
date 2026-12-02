@@ -13,7 +13,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from typing import Any, Callable, Iterator, Optional, final
+from typing import (
+    Any,
+    Callable,
+    Iterator,
+    Optional,
+    Sequence,
+    final,
+)
 
 # The kind of callable used when pretty-printing.
 _pretty_printer = Callable[[Value], Optional[Any]]
@@ -130,6 +137,16 @@ class Objfile:
     def is_valid(self) -> bool: ...
     def lookup_global_symbol(self, name: str, domain: int = ...) -> Symbol: ...
     def lookup_static_symbol(self, name: str, domain: int = ...) -> Symbol: ...
+
+class Parameter:
+    # Special methods.
+    def __init__(
+        self,
+        name: str,
+        command_class: int,
+        parameter_class: int,
+        enum_sequence: Sequence[str] = ...,
+    ) -> None: ...
 
 class Progspace: ...
 

@@ -841,8 +841,10 @@ parmpy_init (PyObject *self, PyObject *args, PyObject *kwds)
   const literal_def *extra_literals;
   enum var_types type;
 
-  if (! PyArg_ParseTuple (args, "sii|O", &name, &cmdtype, &parmclass,
-			  &enum_values))
+  static const char *keywords[] = { "name", "command_class", "parameter_class",
+				    "enum_sequence", nullptr };
+  if (!gdb_PyArg_ParseTupleAndKeywords (args, kwds, "sii|O", keywords, &name,
+					&cmdtype, &parmclass, &enum_values))
     return -1;
 
   if (cmdtype != no_class && cmdtype != class_run
@@ -1003,7 +1005,9 @@ PyTypeObject parmpy_object_type =
   set_attr,			  /*tp_setattro*/
   0,				  /*tp_as_buffer*/
   Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, /*tp_flags*/
-  "GDB parameter object",	  /* tp_doc */
+  "Parameter(name, command_class, parameter_class, enum_sequence=...)\n\
+--\n\n\
+GDB parameter object",		/* tp_doc */
   0,				  /* tp_traverse */
   0,				  /* tp_clear */
   0,				  /* tp_richcompare */
