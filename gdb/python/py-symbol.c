@@ -600,10 +600,12 @@ to display demangled or mangled names.", NULL },
 
 static PyMethodDef symbol_object_methods[] = {
   noargs_method<symbol_object, &symbol_object::is_valid> ("is_valid",
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return true if this symbol is valid, false if not."),
   varargs_method<symbol_object, &symbol_object::value> ("value",
-    "value ([frame]) -> gdb.Value\n\
+    "value($self, frame=...)\n\
+--\n\n\
 Return the value of the symbol."),
   {NULL}  /* Sentinel */
 };
