@@ -649,7 +649,9 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_commands);
 static PyMethodDef cmdpy_object_methods[] =
 {
   { "dont_repeat", cmdpy_dont_repeat, METH_NOARGS,
-    "Prevent command repetition when user enters empty line." },
+    "dont_repeat($self)\n\
+--\n\n\
+Prevent command repetition when user enters empty line." },
 
   { 0 }
 };
@@ -676,7 +678,9 @@ PyTypeObject cmdpy_object_type =
   0,				  /*tp_setattro*/
   0,				  /*tp_as_buffer*/
   Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, /*tp_flags*/
-  "GDB command object",		  /* tp_doc */
+  "Command(name, command_class, completer_class=..., prefix=False)\n\
+--\n\n\
+GDB command object",		  /* tp_doc */
   0,				  /* tp_traverse */
   0,				  /* tp_clear */
   0,				  /* tp_richcompare */

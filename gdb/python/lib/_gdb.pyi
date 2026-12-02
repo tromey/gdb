@@ -58,6 +58,19 @@ class BlockIterator(Iterator[Symbol]):
     # Methods.
     def is_valid(self) -> bool: ...
 
+class Command:
+    # Special methods.
+    def __init__(
+        self,
+        name: str,
+        command_class: int,
+        completer_class: int = ...,
+        prefix: bool = ...,
+    ) -> None: ...
+
+    # Methods.
+    def dont_repeat(self) -> None: ...
+
 class Frame: ...
 
 @final
