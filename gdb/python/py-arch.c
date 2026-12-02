@@ -325,25 +325,31 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_arch);
 
 static PyMethodDef arch_object_methods [] = {
   noargs_method<arch_object, &arch_object::name> ("name",
-    "name () -> String.\n\
+    "name($self)\n\
+--\n\n\
 Return the name of the architecture as a string value."),
   varargs_method<arch_object, &arch_object::disassemble> ("disassemble",
-    "disassemble (start_pc [, end_pc [, count]]) -> List.\n\
+    "disassemble($self, start_pc, end_pc=..., count=...)\n\
+--\n\n\
 Return a list of at most COUNT disassembled instructions from START_PC to\n\
 END_PC."),
   varargs_method<arch_object, &arch_object::integer_type> ("integer_type",
-    "integer_type (size [, signed]) -> type\n\
+    "integer_type($self, size, signed=...)\n\
+--\n\n\
 Return an integer Type corresponding to the given bitsize and signed-ness.\n\
 If not specified, the type defaults to signed."),
   noargs_method<arch_object, &arch_object::void_type> ("void_type",
-    "void_type () -> type\n\
+    "void_type($self)\n\
+--\n\n\
 Return a void Type."),
   varargs_method<arch_object, &arch_object::registers> ("registers",
-    "registers ([ group-name ]) -> Iterator.\n\
+    "registers($self, reggroup=...)\n\
+--\n\n\
 Return an iterator of register descriptors for the registers in register\n\
 group GROUP-NAME."),
   noargs_method<arch_object, &arch_object::register_groups> ("register_groups",
-    "register_groups () -> Iterator.\n\
+    "register_groups($self)\n\
+--\n\n\
 Return an iterator over all of the register groups in this architecture."),
   {NULL}  /* Sentinel */
 };

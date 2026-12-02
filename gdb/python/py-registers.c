@@ -452,7 +452,8 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_registers, gdbpy_finalize_registers);
 static PyMethodDef register_descriptor_iterator_object_methods [] = {
   { "find", (PyCFunction) register_descriptor_iter_find,
     METH_VARARGS | METH_KEYWORDS,
-    "registers (name) -> gdb.RegisterDescriptor.\n\
+    "find($self, name)\n\
+--\n\n\
 Return a register descriptor for the register NAME, or None if no register\n\
 with that name exists in this iterator." },
   {NULL}  /* Sentinel */

@@ -19,6 +19,7 @@ from typing import (
     Iterator,
     Optional,
     Sequence,
+    TypedDict,
     final,
 )
 
@@ -27,6 +28,28 @@ _pretty_printer = Callable[[Value], Optional[Any]]
 
 # Frame filters.
 _frame_filters = dict[str, Any]
+
+# One entry in a disassembly.
+class _disassemble_insn(TypedDict):
+    addr: int
+    asm: str
+    length: int
+
+@final
+class Architecture:
+    # Methods.
+    def disassemble(
+        self,
+        start_pc: int | Value,
+        end_pc: int | Value = ...,
+        count: int = ...,
+        styling: bool = ...,
+    ) -> list[_disassemble_insn]: ...
+    def integer_type(self, size: int, signed: bool = ...) -> Type: ...
+    def name(self) -> str: ...
+    def registers(self, reggroup: str = ...) -> RegisterDescriptorIterator: ...
+    def register_groups(self) -> RegisterGroupsIterator: ...
+    def void_type(self) -> Type: ...
 
 @final
 class Block:
@@ -153,6 +176,33 @@ class Parameter:
     ) -> None: ...
 
 class Progspace: ...
+
+@final
+class RegisterDescriptor:
+    # Read-only properties.
+    @property
+    def name(self) -> str: ...
+
+@final
+class RegisterDescriptorIterator(Iterator[RegisterDescriptor]):
+    # Special methods.
+    def __iter__(self) -> RegisterDescriptorIterator: ...
+    def __next__(self) -> RegisterDescriptor: ...
+
+    # Methods.
+    def find(self, name: str) -> Optional[RegisterDescriptor]: ...
+
+@final
+class RegisterGroup:
+    # Read-only properties.
+    @property
+    def name(self) -> str: ...
+
+@final
+class RegisterGroupsIterator(Iterator[RegisterGroup]):
+    # Special methods.
+    def __iter__(self) -> RegisterGroupsIterator: ...
+    def __next__(self) -> RegisterGroup: ...
 
 @final
 class Symbol:
