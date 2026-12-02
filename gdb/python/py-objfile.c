@@ -701,22 +701,26 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_objfile);
 static PyMethodDef objfile_object_methods[] =
 {
   { "is_valid", objfpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
-Return true if this object file is valid, false if not." },
+    "is_valid($self)\n\
+--\n\n\
+Return True if this object file is valid, False if not." },
 
   { "add_separate_debug_file", (PyCFunction) objfpy_add_separate_debug_file,
     METH_VARARGS | METH_KEYWORDS,
-    "add_separate_debug_file (file_name).\n\
+    "add_separate_debug_file($self, file_name)\n\
+--\n\n\
 Add FILE_NAME to the list of files containing debug info for the objfile." },
 
   { "lookup_global_symbol", (PyCFunction) objfpy_lookup_global_symbol,
     METH_VARARGS | METH_KEYWORDS,
-    "lookup_global_symbol (name [, domain]).\n\
+    "lookup_global_symbol($self, name, domain=...)\n\
+--\n\n\
 Look up a global symbol in this objfile and return it." },
 
   { "lookup_static_symbol", (PyCFunction) objfpy_lookup_static_symbol,
     METH_VARARGS | METH_KEYWORDS,
-    "lookup_static_symbol (name [, domain]).\n\
+    "lookup_static_symbol($self, name, domain=...)\n\
+--\n\n\
 Look up a static-linkage global symbol in this objfile and return it." },
 
   { NULL }

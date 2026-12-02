@@ -3197,7 +3197,8 @@ Return a list of all static-linkage symbols corresponding to the given name."),
 
   { "lookup_objfile", (PyCFunction) gdbpy_lookup_objfile,
     METH_VARARGS | METH_KEYWORDS,
-    "lookup_objfile (name, [by_build_id]) -> objfile\n\
+    "lookup_objfile(name, by_build_id=False)\n\
+--\n\n\
 Look up the specified objfile.\n\
 If by_build_id is True, the objfile is looked up by using name\n\
 as its build id." },
