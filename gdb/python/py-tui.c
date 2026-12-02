@@ -527,12 +527,17 @@ static gdb_PyGetSetDef tui_object_getset[] =
 static PyMethodDef tui_object_methods[] =
 {
   noargs_method<gdbpy_tui_window, &gdbpy_tui_window::is_valid> ("is_valid",
-    "is_valid () -> Boolean\n\
-Return true if this TUI window is valid, false if not."),
+    "is_valid($self)\n\
+--\n\n\
+Return True if this TUI window is valid, False if not."),
   noargs_method<gdbpy_tui_window, &gdbpy_tui_window::erase>
-    ("erase", "Erase the TUI window."),
+    ("erase", "erase($self)\n\
+--\n\n\
+Erase the TUI window."),
   varargs_method<gdbpy_tui_window, &gdbpy_tui_window::write> ("write",
-    "Append a string to the TUI window."),
+    "write($self, string, full_window=False)\n\
+--\n\n\
+Append a string to the TUI window."),
   { nullptr } /* Sentinel.  */
 };
 

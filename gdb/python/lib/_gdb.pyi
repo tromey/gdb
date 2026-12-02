@@ -12,3 +12,26 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+from typing import Any, Callable, final
+
+@final
+class TuiWindow:
+    # Properties.
+    title: str
+
+    # Read-only properties.
+    @property
+    def height(self) -> int: ...
+    @property
+    def width(self) -> int: ...
+
+    # Methods.
+    def erase(self) -> None: ...
+    def is_valid(self) -> bool: ...
+    def write(self, string: str, full_window: bool = False) -> None: ...
+
+# Global functions.
+def register_window_type(
+    name: str, constructor: Callable[[TuiWindow], Any]
+) -> None: ...

@@ -3266,7 +3266,8 @@ Set the value of the convenience variable $NAME." },
 
 #ifdef TUI
   varargs_function<gdbpy_register_tui_window> ("register_window_type",
-    "register_window_type (NAME, CONSTRUCTOR) -> None\n\
+    "register_window_type(name, constructor)\n\
+--\n\n\
 Register a TUI window constructor."),
 #endif	/* TUI */
 
