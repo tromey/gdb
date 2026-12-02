@@ -444,16 +444,20 @@ GDBPY_INITIALIZE_FILE (gdbpy_initialize_linetable);
 
 static PyMethodDef linetable_object_methods[] = {
   { "line", ltpy_get_pcs_for_line, METH_VARARGS,
-    "line (lineno) -> Tuple\n\
+    "line($self, line)\n\
+--\n\n\
 Return executable locations for a given source line." },
   { "has_line", ltpy_has_line, METH_VARARGS,
-    "has_line (lineno) -> Boolean\n\
-Return TRUE if this line has executable information, FALSE if not." },
+    "has_line($self, line)\n\
+--\n\n\
+Return True if this line has executable information, False if not." },
   { "source_lines", ltpy_get_all_source_lines, METH_NOARGS,
-    "source_lines () -> List\n\
+    "source_lines($self)\n\
+--\n\n\
 Return a list of all executable source lines." },
   { "is_valid", ltpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return True if this LineTable is valid, False if not." },
   {NULL}  /* Sentinel */
 };
@@ -500,7 +504,8 @@ PyTypeObject linetable_object_type = {
 
 static PyMethodDef ltpy_iterator_methods[] = {
   { "is_valid", ltpy_iter_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return True if this LineTable iterator is valid, False if not." },
   {NULL}  /* Sentinel */
 };
