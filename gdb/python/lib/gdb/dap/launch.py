@@ -114,7 +114,7 @@ def launch(
             cmd = "starti"
         else:
             cmd = "run"
-        exec_and_expect_stop(cmd)
+        exec_and_expect_stop(cmd + " &")
 
     @in_dap_thread
     def _launch_impl():
