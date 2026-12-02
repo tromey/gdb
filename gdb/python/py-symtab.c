@@ -566,24 +566,30 @@ static gdb_PyGetSetDef symtab_object_getset[] = {
 
 static PyMethodDef symtab_object_methods[] = {
   { "is_valid", stpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
-Return true if this symbol table is valid, false if not." },
+    "is_valid($self)\n\
+--\n\n\
+Return True if this symbol table is valid, False if not." },
   { "fullname", stpy_fullname, METH_NOARGS,
-    "fullname () -> String.\n\
+    "fullname($self)\n\
+--\n\n\
 Return the symtab's full source filename." },
   { "global_block", stpy_global_block, METH_NOARGS,
-    "global_block () -> gdb.Block.\n\
+    "global_block($self)\n\
+--\n\n\
 Return the global block of the symbol table." },
   { "static_block", stpy_static_block, METH_NOARGS,
-    "static_block () -> gdb.Block.\n\
+    "static_block($self)\n\
+\n\n\
 Return the static block of the symbol table." },
     { "linetable", stpy_get_linetable, METH_NOARGS,
-    "linetable () -> gdb.LineTable.\n\
+    "linetable($self)\n\
+--\n\n\
 Return the LineTable associated with this symbol table" },
     { "source_lines", (PyCFunction) stpy_source_lines,
       METH_VARARGS | METH_KEYWORDS,
-      "source_lines(Int,Int,Bool)->None|[String].\n\
-Return a list of source lines, or None if source could not\n\
+      "source_lines($self, first=1, last=0, unstyled=False)\n\
+--\n\n\
+Return a tuple of source lines, or None if source could not\n\
 be read." },
   {NULL}  /* Sentinel */
 };
