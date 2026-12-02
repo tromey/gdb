@@ -80,6 +80,10 @@ class Command:
 
 class Frame: ...
 
+class Function:
+    # Special methods.
+    def __init__(self, name: str) -> None: ...
+
 @final
 class LineTable:
     # Special methods.
