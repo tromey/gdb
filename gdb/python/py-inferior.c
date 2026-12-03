@@ -1116,43 +1116,55 @@ static gdb_PyGetSetDef inferior_object_getset[] =
 static PyMethodDef inferior_object_methods[] =
 {
   { "is_valid", infpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return true if this inferior is valid, false if not." },
   { "threads", infpy_threads, METH_NOARGS,
-    "Return all the threads of this inferior." },
+    "threads($self)\n\
+--\n\n\
+Return all the threads of this inferior." },
   { "read_memory", (PyCFunction) infpy_read_memory,
     METH_VARARGS | METH_KEYWORDS,
-    "read_memory (address, length) -> buffer\n\
+    "read_memory($self, address, length)\n\
+--\n\n\
 Return a buffer object for reading from the inferior's memory." },
   { "write_memory", (PyCFunction) infpy_write_memory,
     METH_VARARGS | METH_KEYWORDS,
-    "write_memory (address, buffer [, length])\n\
+    "write_memory($self, address, buffer, length=...)\n\
+--\n\n\
 Write the given buffer object to the inferior's memory." },
   { "search_memory", (PyCFunction) infpy_search_memory,
     METH_VARARGS | METH_KEYWORDS,
-    "search_memory (address, length, pattern) -> long\n\
+    "search_memory($self, address, length, pattern)\n\
+--\n\n\
 Return a long with the address of a match, or None." },
   /* thread_from_thread_handle is deprecated.  */
   { "thread_from_thread_handle", (PyCFunction) infpy_thread_from_thread_handle,
     METH_VARARGS | METH_KEYWORDS,
-    "thread_from_thread_handle (handle) -> gdb.InferiorThread.\n\
+    "thread_from_thread_handle($self, handle)\n\
+--\n\n\
 Return thread object corresponding to thread handle.\n\
 This method is deprecated - use thread_from_handle instead." },
   { "thread_from_handle", (PyCFunction) infpy_thread_from_thread_handle,
     METH_VARARGS | METH_KEYWORDS,
-    "thread_from_handle (handle) -> gdb.InferiorThread.\n\
+    "thread_from_handle($self, handle)\n\
+--\n\n\
 Return thread object corresponding to thread handle." },
   { "architecture", (PyCFunction) infpy_architecture, METH_NOARGS,
-    "architecture () -> gdb.Architecture\n\
+    "architecture($self)\n\
+--\n\n\
 Return architecture of this inferior." },
   { "clear_env", (PyCFunction) infpy_clear_env, METH_NOARGS,
-    "clear_env () -> None\n\
+    "clear_env($self)\n\
+--\n\n\
 Clear environment of this inferior." },
   { "set_env", (PyCFunction) infpy_set_env, METH_VARARGS | METH_KEYWORDS,
-    "set_env (name, value) -> None\n\
+    "set_env($self, name, value)\n\
+--\n\n\
 Set an environment variable of this inferior." },
   { "unset_env", (PyCFunction) infpy_unset_env, METH_VARARGS | METH_KEYWORDS,
-    "unset_env (name) -> None\n\
+    "unset_env($self, name)\n\
+--\n\n\
 Unset an environment of this inferior." },
   { NULL }
 };

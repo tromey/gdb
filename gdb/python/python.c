@@ -3246,10 +3246,12 @@ Arguments are separate by spaces and may be quoted."
     "selected_thread () -> gdb.InferiorThread.\n\
 Return the selected thread object." },
   { "selected_inferior", gdbpy_selected_inferior, METH_NOARGS,
-    "selected_inferior () -> gdb.Inferior.\n\
+    "selected_inferior($module)\n\
+--\n\n\
 Return the selected inferior object." },
   { "inferiors", gdbpy_inferiors, METH_NOARGS,
-    "inferiors () -> (gdb.Inferior, ...).\n\
+    "inferiors($module)\n\
+--\n\n\
 Return a tuple containing all inferiors." },
 
   { "invalidate_cached_frames", gdbpy_invalidate_cached_frames, METH_NOARGS,
