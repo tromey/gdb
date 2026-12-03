@@ -27,6 +27,19 @@ from .startup import exec_and_log, in_gdb_thread, log
 inferior_running = False
 
 
+# This is called by the DAP C++ code to send any gdb output back to
+# the client.
+@in_gdb_thread
+def gdb_output(output):
+    send_event(
+        "output",
+        {
+            "category": "console",
+            "output": output,
+        },
+    )
+
+
 @in_gdb_thread
 def _on_exit(event):
     global inferior_running
