@@ -22,6 +22,69 @@
 #include "cli-out.h"
 #include "ui.h"
 
+
+/* An output file that passes output to the DAP code.  */
+class dap_output_file : public ui_file
+{
+public:
+  ~dap_output_file () override = default;
+
+  void write (const char *buf, long length_buf) override;
+  void flush () override;
+
+private:
+
+  /* Write the first N characters from M_DATA via Python.  Updates
+     M_DATA.  */
+  void write_chars (size_t n);
+
+  /* The buffered data.  */
+  std::string m_data;
+};
+
+void
+dap_output_file::write (const char *buf, long length_buf)
+{
+  if (length_buf == 0)
+    return;
+
+  m_data.append (buf, length_buf);
+  if (size_t last_nl = m_data.rfind ('\n');
+      last_nl != std::string::npos)
+    write_chars (last_nl + 1);
+}
+
+void
+dap_output_file::flush ()
+{
+  if (!m_data.empty ())
+    write_chars (m_data.length ());
+}
+
+void
+dap_output_file::write_chars (size_t n)
+{
+  gdbpy_enter enter_py;
+
+  gdbpy_ref<> dap_module (PyImport_ImportModule ("gdb.dap.events"));
+  if (dap_module == nullptr)
+    gdbpy_handle_exception ();
+
+  gdbpy_ref<> func (PyObject_GetAttrString (dap_module.get (), "gdb_output"));
+  if (func == nullptr)
+    gdbpy_handle_exception ();
+
+  gdbpy_ref<> str
+    = host_string_to_python_string (std::string_view (m_data).substr (0, n));
+  m_data = m_data.erase (0, n);
+  if (str == nullptr)
+    gdbpy_handle_exception ();
+
+  gdbpy_ref<> result_obj = gdbpy_object_call_function_obj_args (func, str);
+  if (result_obj == nullptr)
+    gdbpy_handle_exception ();
+}
+
 class dap_interp final : public interp
 {
 public:
@@ -93,6 +156,11 @@ dap_interp::do_init (bool top_level)
 
   current_ui->input_fd = -1;
   current_ui->m_input_interactive_p = false;
+
+  /* All gdb output should be controlled by DAP.  */
+  current_ui->replace_output_streams (std::make_unique<dap_output_file> (),
+				      std::make_unique<dap_output_file> (),
+				      std::make_unique<dap_output_file> ());
 #else
   error (_("GDB was compiled without threading, which DAP requires"));
 #endif

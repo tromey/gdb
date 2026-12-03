@@ -181,16 +181,16 @@ struct ui
 
   /* The ui_file streams.  */
   /* Normal results */
-  struct ui_file *m_ui_stdout;
+  struct ui_file *m_ui_stdout = nullptr;
   /* Input stream */
   struct ui_file *m_gdb_stdin;
   /* Serious error notifications */
-  struct ui_file *m_ui_stderr;
+  struct ui_file *m_ui_stderr = nullptr;
   /* Log/debug/trace messages that should bypass normal stdout/stderr
      filtering.  */
-  struct ui_file *m_ui_stdlog;
+  struct ui_file *m_ui_stdlog = nullptr;
   /* Target output.  */
-  struct ui_file *m_ui_stdtarg;
+  struct ui_file *m_ui_stdtarg = nullptr;
 
   /* Types for directing output to the various UI-managed streams.  An
      indirection solves all problems.  Here the problem being solved
@@ -206,6 +206,12 @@ struct ui
 
   /* The current ui_out.  */
   struct ui_out *m_current_uiout = nullptr;
+
+  /* Replace the output streams with new streams.  Ownership is
+     transferred to this object.  Note that the new streams will be
+     wrapped with logging files, etc, as appropriate.  */
+  void replace_output_streams (ui_file_up new_stdout, ui_file_up new_stderr,
+			       ui_file_up new_stdlog);
 
   /* Register the UI's input file descriptor in the event loop.  */
   void register_file_handler ();

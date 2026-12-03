@@ -42,11 +42,11 @@ set fn_bpno [dap_get_breakpoint_number $obj]
 
 set eol {\n}
 dap_wait_for_event_and_check "set breakpoint output, part 1" output \
-    {body category} stdout \
+    {body category} console \
     {body output} "No source file named log-message.c.$eol"
 
 dap_wait_for_event_and_check "set breakpoint output, part 2" output \
-    {body category} stdout \
+    {body category} console \
     {body output} "Breakpoint 1 (-source log-message.c -line $line) pending.$eol"
 
 dap_check_request_and_response "configurationDone" configurationDone
