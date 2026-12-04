@@ -356,6 +356,32 @@ wrap_tp_callback (PyObject *arg)
   return wrapped_method (M, static_cast<C *> (arg));
 }
 
+/* Wrap a tp_init function.  It takes the underlying class C and a
+   pointer-to-method M as template parameters.  */
+template<typename C, auto M>
+int
+wrap_tp_init (PyObject *self_arg, PyObject *args, PyObject *kw)
+{
+  using namespace safety_details;
+  try
+    {
+      C *self = static_cast<C *> (self_arg);
+      /* In gdb the closure argument is never used.  */
+      (self->*M) (gdbpy_borrowed_ref<> (args), gdbpy_opt_borrowed_ref<> (kw));
+    }
+  catch (const gdb_python_exception &pye)
+    {
+      gdb_assert (PyErr_Occurred () != nullptr);
+      return -1;
+    }
+  catch (const gdb_exception &exc)
+    {
+      return gdbpy_handle_gdb_exception (-1, exc);
+    }
+
+  return 0;
+}
+
 /* A function that wraps a "get" method.  */
 template<typename C, auto M>
 PyObject *

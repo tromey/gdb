@@ -41,6 +41,18 @@ struct colorpy_object : public PyObject
 {
   /* Underlying value.  */
   ui_file_style::color color;
+
+  std::string to_str () const
+  {
+    return color.to_string ();
+  }
+
+  std::string escape_sequence (gdbpy_borrowed_ref<> args,
+			       gdbpy_opt_borrowed_ref<> kwargs) const;
+
+  void init (gdbpy_borrowed_ref<> args, gdbpy_opt_borrowed_ref<> kwargs);
+
+  static PyTypeObject *corresponding_object_type;
 };
 
 static_assert (gdb::is_python_allocatable_v<colorpy_object>);
@@ -135,19 +147,16 @@ get_attr (PyObject *obj, PyObject *attr_name)
 
 /* Implementation of Color.escape_sequence (self, is_fg) -> str.  */
 
-static PyObject *
-colorpy_escape_sequence (PyObject *self, PyObject *args, PyObject *kwargs)
+std::string
+colorpy_object::escape_sequence (gdbpy_borrowed_ref<> args,
+				 gdbpy_opt_borrowed_ref<> kwargs) const
 {
   static const char *keywords[] = { "is_foreground", nullptr };
   PyObject *is_fg_obj;
 
   /* Parse method arguments.  */
-  if (!gdb_PyArg_ParseTupleAndKeywords (args, kwargs, "O!", keywords,
-					&PyBool_Type, &is_fg_obj))
-    return nullptr;
-
-  /* Python ensures the type of SELF.  */
-  gdb_assert (gdbpy_is_color (self));
+  gdbpy_arg_parse_tuple_and_keywords (args, kwargs, "O!", keywords,
+				      &PyBool_Type, &is_fg_obj);
 
   /* The argument parsing ensures we have a bool.  */
   gdb_assert (PyBool_Check (is_fg_obj));
@@ -156,10 +165,10 @@ colorpy_escape_sequence (PyObject *self, PyObject *args, PyObject *kwargs)
   if (term_cli_styling ())
     {
       bool is_fg = is_fg_obj == Py_True;
-      s = gdbpy_get_color (self).to_ansi (is_fg);
+      s = color.to_ansi (is_fg);
     }
 
-  return host_string_to_python_string (s.c_str ()).release ();
+  return s;
 }
 
 /* Object initializer; fills color with value.
@@ -168,111 +177,79 @@ colorpy_escape_sequence (PyObject *self, PyObject *args, PyObject *kwargs)
 
    VALUE is a string, integer, RGB-tuple or None.
 
-   COLORSPACE is the color space index.
+   COLORSPACE is the color space index.  */
 
-   Returns -1 on error, with a python exception set.  */
-
-static int
-colorpy_init (PyObject *self, PyObject *args, PyObject *kwds)
+void
+colorpy_object::init (gdbpy_borrowed_ref<> args, gdbpy_opt_borrowed_ref<> kwds)
 {
-  colorpy_object *obj = (colorpy_object *) self;
   PyObject *value_obj = nullptr;
   PyObject *colorspace_obj = nullptr;
   color_space colorspace = color_space::MONOCHROME;
 
   static const char *keywords[] = { "value", "color_space", nullptr };
 
-  if (!gdb_PyArg_ParseTupleAndKeywords (args, kwds, "|OO", keywords,
-					&value_obj, &colorspace_obj))
-    return -1;
+  gdbpy_arg_parse_tuple_and_keywords (args, kwds, "|OO", keywords,
+				      &value_obj, &colorspace_obj);
 
-  try
+  if (colorspace_obj != nullptr)
     {
-      if (colorspace_obj != nullptr)
+      if (PyLong_Check (colorspace_obj))
 	{
-	  if (PyLong_Check (colorspace_obj))
-	    {
-	      long colorspace_id = -1;
-	      if (!gdb_py_int_as_long (colorspace_obj, &colorspace_id))
-		return -1;
-	      if (!color_space_safe_cast (&colorspace, colorspace_id))
-		error (_("colorspace %ld is out of range."), colorspace_id);
-	    }
-	  else if (colorspace_obj == Py_None)
-	    colorspace_obj = nullptr;
-	  else
-	    error (_("colorspace must be None or integer"));
+	  long colorspace_id = gdbpy_long_as_long (colorspace_obj);
+	  if (!color_space_safe_cast (&colorspace, colorspace_id))
+	    error (_("colorspace %ld is out of range."), colorspace_id);
 	}
-
-      if (value_obj == nullptr || value_obj == Py_None)
-	  obj->color = ui_file_style::color (colorspace, -1);
-      else if (PyLong_Check (value_obj))
-	{
-	  long value = -1;
-	  if (!gdb_py_int_as_long (value_obj, &value))
-	    return -1;
-	  if (value < 0 || value > INT_MAX)
-	    error (_("value %ld is out of range."), value);
-	  if (colorspace_obj != nullptr)
-	    obj->color = ui_file_style::color (colorspace, value);
-	  else
-	    obj->color = ui_file_style::color (value);
-	}
-      else if (PyTuple_Check (value_obj))
-	{
-	  if (colorspace_obj == nullptr || colorspace != color_space::RGB_24BIT)
-	    error (_("colorspace must be gdb.COLORSPACE_RGB_24BIT with "
-		   "value of tuple type."));
-	  Py_ssize_t tuple_size = PyTuple_Size (value_obj);
-	  if (tuple_size < 0)
-	    return -1;
-	  if (tuple_size != 3)
-	    error (_("Tuple value with RGB must be of size 3."));
-	  uint8_t rgb[3];
-	  for (int i = 0; i < 3; ++i)
-	    {
-	      PyObject *item = PyTuple_GetItem (value_obj, i);
-	      if (!PyLong_Check (item))
-		error (_("Item %d of an RGB tuple must be integer."), i);
-	      long item_value = -1;
-	      if (!gdb_py_int_as_long (item, &item_value))
-		return -1;
-	      if (item_value < 0 || item_value > UINT8_MAX)
-		error (_("RGB item %ld is out of byte range."), item_value);
-	      rgb[i] = static_cast<uint8_t> (item_value);
-	    }
-
-	  obj->color = ui_file_style::color (rgb[0], rgb[1], rgb[2]);
-	}
-      else if (PyUnicode_Check (value_obj))
-	{
-	  gdb::unique_xmalloc_ptr<char>
-	    str (python_string_to_host_string (value_obj));
-	  if (str == nullptr)
-	    return -1;
-	  obj->color = parse_var_color (str.get());
-
-	  if (colorspace_obj != nullptr
-	      && colorspace != obj->color.colorspace ())
-	    error (_("colorspace doesn't match to the value."));
-	}
+      else if (colorspace_obj == Py_None)
+	colorspace_obj = nullptr;
       else
-	error (_("value must be one of None, integer, tuple or str."));
+	error (_("colorspace must be None or integer"));
     }
-  catch (const gdb_exception &except)
+
+  if (value_obj == nullptr || value_obj == Py_None)
+    color = ui_file_style::color (colorspace, -1);
+  else if (PyLong_Check (value_obj))
     {
-      return gdbpy_handle_gdb_exception (-1, except);
+      long value = gdbpy_long_as_long (value_obj);
+      if (value < 0 || value > INT_MAX)
+	error (_("value %ld is out of range."), value);
+      if (colorspace_obj != nullptr)
+	color = ui_file_style::color (colorspace, value);
+      else
+	color = ui_file_style::color (value);
     }
+  else if (PyTuple_Check (value_obj))
+    {
+      if (colorspace_obj == nullptr || colorspace != color_space::RGB_24BIT)
+	error (_("colorspace must be gdb.COLORSPACE_RGB_24BIT with "
+		 "value of tuple type."));
+      Py_ssize_t tuple_size = gdbpy_tuple_size (value_obj);
+      if (tuple_size != 3)
+	error (_("Tuple value with RGB must be of size 3."));
+      uint8_t rgb[3];
+      for (int i = 0; i < 3; ++i)
+	{
+	  gdbpy_borrowed_ref<> item = gdbpy_tuple_get_item (value_obj, i);
+	  if (!PyLong_Check (item))
+	    error (_("Item %d of an RGB tuple must be integer."), i);
+	  long item_value = gdbpy_long_as_long (item);
+	  if (item_value < 0 || item_value > UINT8_MAX)
+	    error (_("RGB item %ld is out of byte range."), item_value);
+	  rgb[i] = static_cast<uint8_t> (item_value);
+	}
 
-  return 0;
-}
+      color = ui_file_style::color (rgb[0], rgb[1], rgb[2]);
+    }
+  else if (PyUnicode_Check (value_obj))
+    {
+      gdb::unique_xmalloc_ptr<char> str
+	= safe_python_string_to_host_string (value_obj);
+      color = parse_var_color (str.get ());
 
-static PyObject *
-colorpy_str (PyObject *self)
-{
-  colorpy_object *obj = reinterpret_cast<colorpy_object *> (self);
-
-  return PyUnicode_FromString (obj->color.to_string ().c_str ());
+      if (colorspace_obj != nullptr && colorspace != color.colorspace ())
+	error (_("colorspace doesn't match to the value."));
+    }
+  else
+    error (_("value must be one of None, integer, tuple or str."));
 }
 
 /* Initialize the 'color' module.  */
@@ -292,11 +269,11 @@ gdbpy_initialize_color (void)
 
 static PyMethodDef color_methods[] =
 {
-  { "escape_sequence", (PyCFunction) colorpy_escape_sequence,
-    METH_VARARGS | METH_KEYWORDS,
-    "escape_sequence (is_foreground) -> str.\n\
+  varargs_method<colorpy_object, &colorpy_object::escape_sequence>
+  ("escape_sequence",
+   "escape_sequence (is_foreground) -> str.\n\
 Return the ANSI escape sequence for this color.\n\
-IS_FOREGROUND indicates whether this is a foreground or background color."},
+IS_FOREGROUND indicates whether this is a foreground or background color."),
   {nullptr}
 };
 
@@ -317,7 +294,7 @@ PyTypeObject colorpy_object_type =
   0,				  /*tp_as_mapping*/
   0,				  /*tp_hash */
   0,				  /*tp_call*/
-  colorpy_str,			  /*tp_str*/
+  wrap_tp_callback<colorpy_object, &colorpy_object::to_str>, /*tp_str*/
   get_attr,			  /*tp_getattro*/
   0,				  /*tp_setattro*/
   0,				  /*tp_as_buffer*/
@@ -337,8 +314,11 @@ PyTypeObject colorpy_object_type =
   0,				  /* tp_descr_get */
   0,				  /* tp_descr_set */
   0,				  /* tp_dictoffset */
-  colorpy_init,			  /* tp_init */
+  wrap_tp_init<colorpy_object, &colorpy_object::init>, /* tp_init */
   0,				  /* tp_alloc */
 };
+
+PyTypeObject *colorpy_object::corresponding_object_type
+  = &colorpy_object_type;
 
 GDBPY_INITIALIZE_FILE (gdbpy_initialize_color);
