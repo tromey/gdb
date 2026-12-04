@@ -439,22 +439,28 @@ static gdb_PyGetSetDef thread_object_getset[] =
 static PyMethodDef thread_object_methods[] =
 {
   { "is_valid", thpy_is_valid, METH_NOARGS,
-    "is_valid () -> Boolean.\n\
+    "is_valid($self)\n\
+--\n\n\
 Return true if this inferior thread is valid, false if not." },
   { "switch", thpy_switch, METH_NOARGS,
-    "switch ()\n\
+    "switch($self)\n\
+--\n\n\
 Makes this the GDB selected thread." },
   { "is_stopped", thpy_is_stopped, METH_NOARGS,
-    "is_stopped () -> Boolean\n\
+    "is_stopped($self)\n\
+--\n\n\
 Return whether the thread is stopped." },
   { "is_running", thpy_is_running, METH_NOARGS,
-    "is_running () -> Boolean\n\
+    "is_running($self)\n\
+--\n\n\
 Return whether the thread is running." },
   { "is_exited", thpy_is_exited, METH_NOARGS,
-    "is_exited () -> Boolean\n\
+    "is_exited($self)\n\
+--\n\n\
 Return whether the thread is exited." },
   { "handle", thpy_thread_handle, METH_NOARGS,
-    "handle  () -> handle\n\
+    "handle ()\n\
+--\n\n\
 Return thread library specific handle for thread." },
 
   { NULL }
