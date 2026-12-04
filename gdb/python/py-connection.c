@@ -87,6 +87,8 @@ struct connection_object : public PyObject
   /* The send_packet method.  */
   gdbpy_ref<> send_packet (gdbpy_borrowed_ref<> args,
 			   gdbpy_opt_borrowed_ref<> kw);
+
+  static PyTypeObject *corresponding_object_type;
 };
 
 static_assert (gdb::is_python_allocatable_v<connection_object>);
@@ -511,3 +513,6 @@ PyTypeObject remote_connection_object_type =
   0,				  /* tp_init */
   0				  /* tp_alloc */
 };
+
+PyTypeObject *connection_object::corresponding_object_type
+  = &connection_object_type;

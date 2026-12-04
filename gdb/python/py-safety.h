@@ -192,7 +192,8 @@ wrapped_function (Args... args)
    appropriate.  */
 template<typename Class, typename Ret, typename... Args>
 PyObject *
-wrapped_method (Ret (Class::*meth) (Args...), Class *self, Args... args)
+wrapped_method (Ret (Class::*meth) (Args...),
+		gdbpy_borrowed_ref<Class> self, Args... args)
 {
   try
     {
@@ -218,7 +219,8 @@ wrapped_method (Ret (Class::*meth) (Args...), Class *self, Args... args)
 /* A variant of wrapped_method that accepts a const method.  */
 template<typename Class, typename Ret, typename... Args>
 PyObject *
-wrapped_method (Ret (Class::*meth) (Args...) const, Class *self, Args... args)
+wrapped_method (Ret (Class::*meth) (Args...) const,
+		gdbpy_borrowed_ref<Class> self, Args... args)
 {
   try
     {
@@ -253,7 +255,7 @@ template<typename C, auto M>
 PyObject *
 varargs_wrapper (PyObject *self, PyObject *args, PyObject *kw)
 {
-  return wrapped_method (M, static_cast<C *> (self),
+  return wrapped_method (M, gdbpy_borrowed_ref<C> (self),
 			 gdbpy_borrowed_ref<> (args),
 			 gdbpy_opt_borrowed_ref<> (kw));
 }
@@ -295,7 +297,7 @@ noargs_method (const char *name, const char *doc)
     name,
     [] (PyObject *self, PyObject *args) -> PyObject *
     {
-      return wrapped_method (M, static_cast<C *> (self));
+      return wrapped_method (M, gdbpy_borrowed_ref<C> (self));
     },
     METH_NOARGS,
     doc,
@@ -353,7 +355,7 @@ PyObject *
 wrap_tp_callback (PyObject *arg)
 {
   using namespace safety_details;
-  return wrapped_method (M, static_cast<C *> (arg));
+  return wrapped_method (M, gdbpy_borrowed_ref<C> (arg));
 }
 
 /* Wrap a tp_init function.  It takes the underlying class C and a
@@ -365,7 +367,7 @@ wrap_tp_init (PyObject *self_arg, PyObject *args, PyObject *kw)
   using namespace safety_details;
   try
     {
-      C *self = static_cast<C *> (self_arg);
+      auto self = gdbpy_borrowed_ref<C> (self_arg);
       /* In gdb the closure argument is never used.  */
       (self->*M) (gdbpy_borrowed_ref<> (args), gdbpy_opt_borrowed_ref<> (kw));
     }
@@ -389,7 +391,7 @@ wrap_getter (PyObject *arg, void *closure)
 {
   using namespace safety_details;
   /* In gdb the closure argument is never used.  */
-  return wrapped_method (M, static_cast<C *> (arg));
+  return wrapped_method (M, gdbpy_borrowed_ref<C> (arg));
 }
 
 /* A function that wraps a "set" method.  */
@@ -400,7 +402,7 @@ wrap_setter (PyObject *arg, PyObject *value, void *closure)
   using namespace safety_details;
   try
     {
-      C *self = static_cast<C *> (arg);
+      gdbpy_borrowed_ref<C> self (arg);
       /* In gdb the closure argument is never used.  */
       (self->*M) (gdbpy_opt_borrowed_ref<> (value));
     }
@@ -432,7 +434,7 @@ wrap_richcompare (PyObject *arg, PyObject *value, int op)
   using namespace safety_details;
   try
     {
-      C *self = static_cast<C *> (arg);
+      gdbpy_borrowed_ref<C> self (arg);
       std::optional<bool> result = (self->*M) (value, op);
       if (result.has_value ())
 	return to_python (*result);

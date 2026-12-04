@@ -129,6 +129,8 @@ struct gdbpy_breakpoint_location_object : public PyObject
       return gdbpy_err_format (PyExc_RuntimeError,
 			       _("Breakpoint location is invalid."));
   }
+
+  static PyTypeObject *corresponding_object_type;
 };
 
 static_assert (gdb::is_python_allocatable_v<gdbpy_breakpoint_location_object>);
@@ -1808,3 +1810,6 @@ PyTypeObject breakpoint_location_object_type =
   0,					/* tp_init */
   0,					/* tp_alloc */
 };
+
+PyTypeObject *gdbpy_breakpoint_location_object::corresponding_object_type
+  = &breakpoint_location_object_type;

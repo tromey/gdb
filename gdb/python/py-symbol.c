@@ -94,6 +94,8 @@ struct symbol_object : public PyObject
 
   /* "repr" implementation.  */
   gdbpy_ref<> repr ();
+
+  static PyTypeObject *corresponding_object_type;
 };
 
 static_assert (gdb::is_python_allocatable_v<symbol_object>);
@@ -640,3 +642,6 @@ PyTypeObject symbol_object_type = {
   0,				  /*tp_members */
   symbol_object_getset		  /*tp_getset */
 };
+
+PyTypeObject *symbol_object::corresponding_object_type
+  = &symbol_object_type;

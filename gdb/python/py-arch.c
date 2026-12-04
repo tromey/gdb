@@ -75,6 +75,8 @@ struct arch_object : public PyObject
      registers in GROUP within the architecture SELF.  */
   gdbpy_ref<> registers (gdbpy_borrowed_ref<> args,
 			 gdbpy_opt_borrowed_ref<> kw);
+
+  static PyTypeObject *corresponding_object_type;
 };
 
 static_assert (gdb::is_python_allocatable_v<arch_object>);
@@ -387,3 +389,6 @@ PyTypeObject arch_object_type = {
   0,                                  /* tp_init */
   0,                                  /* tp_alloc */
 };
+
+PyTypeObject *arch_object::corresponding_object_type
+  = &arch_object_type;

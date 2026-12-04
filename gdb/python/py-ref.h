@@ -101,6 +101,14 @@ public:
     gdb_assert (this->m_obj != nullptr);
   }
 
+  /* Allow a (checked) conversion from any superclass of T.  */
+  template<typename U,
+	   typename = gdb::Requires<std::is_convertible<T *, U *>>>
+  gdbpy_borrowed_ref (U *obj)
+    : gdbpy_opt_borrowed_ref<T> (gdbpy_borrowed_ref<U> (obj))
+  {
+  }
+
   template<typename U>
   gdbpy_borrowed_ref (const gdbpy_ref<U> &ref)
     : gdbpy_opt_borrowed_ref<T> (ref)
