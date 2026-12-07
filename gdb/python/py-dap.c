@@ -23,7 +23,8 @@
 #include "ui.h"
 
 
-/* An output file that passes output to the DAP code.  */
+/* An output file that line-buffers and passes output to the DAP
+   code.  */
 class dap_output_file : public ui_file
 {
 public:
