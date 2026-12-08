@@ -4118,6 +4118,40 @@ const struct symbol_computed_ops dwarf2_loclist_funcs = {
   loclist_generate_c_location
 };
 
+/* See dwarf2/loc.h.  */
+
+CORE_ADDR
+dwarf_get_return_buf_addr (int regno,
+			   struct type *val_type,
+			   const frame_info_ptr &cur_frame)
+{
+  union call_site_parameter_u kind_u;
+  enum call_site_parameter_kind kind;
+  CORE_ADDR return_val = 0;
+
+  kind_u.dwarf_reg = regno;
+  kind = CALL_SITE_PARAMETER_DWARF_REG;
+
+  /* VAL_TYPE is the type of the return value.  Need the pointer type
+     to the return value.  */
+  val_type = lookup_pointer_type (val_type);
+
+  try
+    {
+      return_val = value_as_address (value_of_dwarf_reg_entry (val_type,
+							       cur_frame,
+							       kind, kind_u));
+    }
+  catch (const gdb_exception_error &e)
+    {
+      if (e.error != NO_ENTRY_VALUE_ERROR)
+	throw;
+      warning (_("Cannot determine the function return value.\n"
+		 "Try compiling with -fvar-tracking."));
+    }
+  return return_val;
+}
+
 #if GDB_SELF_TEST
 namespace selftests {
 

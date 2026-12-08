@@ -334,6 +334,24 @@ extern struct value *value_of_dwarf_reg_entry (struct type *type,
 					       enum call_site_parameter_kind kind,
 					       union call_site_parameter_u kind_u);
 
+/* Some ABIs specify that aggregates that are not returned by value
+   are returned in a storage buffer provided by the caller.  The
+   address of the storage buffer is provided as a hidden first input
+   argument in some register.  Furthermore, for some ABIs, that
+   register can be reused in the function -- that is, it cannot be
+   assumed that the register will still contain the address of the
+   storage buffer when execution reaches the end of the function.
+
+   This function is a helper for such ABIs that attempts to determine
+   the value of the register on entry to the function using the
+   DW_OP_entry_value DWARF entries.  This requires compiling the user
+   program with -fvar-tracking to resolve the DW_TAG_call_sites in the
+   binary file.  */
+
+extern CORE_ADDR dwarf_get_return_buf_addr (int regno,
+					    struct type *val_type,
+					    const frame_info_ptr &cur_frame);
+
 #else /* DWARF_FORMAT_AVAILABLE */
 
 static inline bool
@@ -350,6 +368,13 @@ value_of_dwarf_reg_entry (struct type *type, const frame_info_ptr &frame,
 			  union call_site_parameter_u kind_u)
 {
   error (_("No dwarf support available."));
+}
+
+static inline CORE_ADDR
+dwarf_get_return_buf_addr (int regno, struct type *val_type,
+			   const frame_info_ptr &cur_frame)
+{
+  return 0;
 }
 
 #endif /* DWARF_FORMAT_AVAILABLE */

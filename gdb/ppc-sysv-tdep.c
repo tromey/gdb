@@ -2168,28 +2168,5 @@ ppc_sysv_get_return_buf_addr (struct type *val_type,
      function using the DW_OP_entry_value DWARF entries.  This requires
      compiling the user program with -fvar-tracking to resolve the
      DW_TAG_call_sites in the binary file.  */
-
-  union call_site_parameter_u kind_u;
-  enum call_site_parameter_kind kind;
-  CORE_ADDR return_val = 0;
-
-  kind_u.dwarf_reg = 3;  /* First passed arg/return value is in r3.  */
-  kind = CALL_SITE_PARAMETER_DWARF_REG;
-
-  /* val_type is the type of the return value.  Need the pointer type
-     to the return value.  */
-  val_type = lookup_pointer_type (val_type);
-
-  try
-    {
-      return_val = value_as_address (value_of_dwarf_reg_entry (val_type,
-							       cur_frame,
-							       kind, kind_u));
-    }
-  catch (const gdb_exception_error &e)
-    {
-      warning (_("Cannot determine the function return value.\n"
-		 "Try compiling with -fvar-tracking."));
-    }
-  return return_val;
+  return dwarf_get_return_buf_addr (3, val_type, cur_frame);
 }
