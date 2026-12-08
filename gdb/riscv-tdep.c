@@ -46,6 +46,7 @@
 #include "floatformat.h"
 #include "remote.h"
 #include "target-descriptions.h"
+#include "dwarf2/loc.h"
 #include "dwarf2/frame.h"
 #include "user-regs.h"
 #include "valprint.h"
@@ -3797,11 +3798,20 @@ riscv_return_value (struct gdbarch  *gdbarch,
     case riscv_arg_info::location::in_reg:
       return RETURN_VALUE_REGISTER_CONVENTION;
     case riscv_arg_info::location::by_ref:
-      return RETURN_VALUE_ABI_PRESERVES_ADDRESS;
+      return RETURN_VALUE_STRUCT_CONVENTION;
     case riscv_arg_info::location::on_stack:
     default:
       error (_("invalid argument location"));
     }
+}
+
+/* Implement the gdbarch_get_return_buf_addr hook.  */
+
+static CORE_ADDR
+riscv_get_return_buf_addr (struct type *val_type,
+			   const frame_info_ptr &cur_frame)
+{
+  return dwarf_get_return_buf_addr (RISCV_A0_REGNUM, val_type, cur_frame);
 }
 
 /* Implement the frame_align gdbarch method.  */
@@ -4309,6 +4319,8 @@ riscv_gdbarch_init (struct gdbarch_info info,
 
   /* Information about the target architecture.  */
   set_gdbarch_return_value_as_value (gdbarch, riscv_return_value);
+  set_gdbarch_get_return_buf_addr (gdbarch, riscv_get_return_buf_addr);
+
   set_gdbarch_breakpoint_kind_from_pc (gdbarch, riscv_breakpoint_kind_from_pc);
   set_gdbarch_sw_breakpoint_from_kind (gdbarch, riscv_sw_breakpoint_from_kind);
   set_gdbarch_have_nonsteppable_watchpoint (gdbarch, true);
