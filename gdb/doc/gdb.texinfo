@@ -41426,9 +41426,9 @@ Other packages will be used only if they are found.
 
 @heading Tools/Packages Necessary for Building @value{GDBN}
 @table @asis
-@item C@t{++}17 compiler
-@value{GDBN} is written in C@t{++}17.  It should be buildable with any
-recent C@t{++}17 compiler, e.g.@: GCC.
+@item C@t{++}20 compiler
+@value{GDBN} is written in C@t{++}20.  It should be buildable with any
+recent C@t{++}20 compiler, e.g.@: GCC.
 
 @item GNU make
 @value{GDBN}'s build system relies on features only found in the GNU

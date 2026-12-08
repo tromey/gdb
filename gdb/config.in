@@ -125,8 +125,8 @@
 /* Define to 1 if you have the <curses.h> header file. */
 #undef HAVE_CURSES_H
 
-/* define if the compiler supports basic C++17 syntax */
-#undef HAVE_CXX17
+/* define if the compiler supports basic C++20 syntax */
+#undef HAVE_CXX20
 
 /* Define if the GNU dcgettext() function is already present or preinstalled.
    */

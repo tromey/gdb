@@ -85,8 +85,8 @@ configure the build tree.)
    Building GDB requires GNU make version 3.82 or later; other `make'
 programs will not work.
 
-   GDB requires a C++17 compiler.  If you do not have a
-C++17 compiler for your system, you may be able to download and install
+   GDB requires a C++20 compiler.  If you do not have a
+C++20 compiler for your system, you may be able to download and install
 the GNU CC compiler.  It is available via anonymous FTP from the
 directory `ftp://ftp.gnu.org/pub/gnu/gcc'.  GDB also requires an ISO
 C standard library.  The GDB remote server, GDBserver, builds with some

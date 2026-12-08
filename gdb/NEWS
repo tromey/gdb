@@ -3,6 +3,9 @@
 
 *** Changes since GDB 18
 
+* Building GDB and GDBserver now requires a C++20 compiler.
+  For example, GCC 12 or later.
+
 * Support for Intel APX registers on amd64 GNU/Linux.
   Support displaying and modifying Intel APX registers (Extended GPRs
   $r16 - $r31) including byte, word and dword pseudo registers.
