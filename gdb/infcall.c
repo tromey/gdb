@@ -74,12 +74,6 @@ show_debug_infcall (struct ui_file *file, int from_tty,
   gdb_printf (file, _("Inferior call debugging is %s.\n"), value);
 }
 
-/* If we can't find a function's name from its address,
-   we print this instead.  */
-#define RAW_FUNCTION_ADDRESS_FORMAT "at 0x%s"
-#define RAW_FUNCTION_ADDRESS_SIZE (sizeof (RAW_FUNCTION_ADDRESS_FORMAT) \
-				   + 2 * sizeof (CORE_ADDR))
-
 /* NOTE: cagney/2003-04-16: What's the future of this code?
 
    GDB needs an asynchronous expression evaluator, that means an
@@ -493,11 +487,10 @@ error_call_unknown_return_type (const char *func_name)
 /* Fetch the name of the function at FUNADDR.
    This is used in printing an error message for call_function_by_hand.
    BUF is used to print FUNADDR in hex if the function name cannot be
-   determined.  It must be large enough to hold formatted result of
-   RAW_FUNCTION_ADDRESS_FORMAT.  */
+   determined.  */
 
 static const char *
-get_function_name (CORE_ADDR funaddr, char *buf, int buf_size)
+get_function_name (CORE_ADDR funaddr, std::string &buf)
 {
   {
     struct symbol *symbol = find_symbol_for_pc (funaddr);
@@ -514,13 +507,8 @@ get_function_name (CORE_ADDR funaddr, char *buf, int buf_size)
       return msymbol.minsym->print_name ();
   }
 
-  {
-    std::string tmp = string_printf (_(RAW_FUNCTION_ADDRESS_FORMAT),
-				     hex_string (funaddr));
-
-    gdb_assert (tmp.length () + 1 <= buf_size);
-    return strcpy (buf, tmp.c_str ());
-  }
+  buf = string_printf (_("at %s"), hex_string (funaddr));
+  return buf.c_str ();
 }
 
 /* All the meta data necessary to extract the call's return value.  */
@@ -1082,7 +1070,7 @@ call_function_by_hand_dummy (struct value *function,
   struct gdbarch *gdbarch;
   ptid_t call_thread_ptid;
   struct gdb_exception e;
-  char name_buf[RAW_FUNCTION_ADDRESS_SIZE];
+  std::string name_buf;
 
   if (!may_call_functions_p)
     error (_("Cannot call functions in the program: "
@@ -1120,15 +1108,13 @@ call_function_by_hand_dummy (struct value *function,
     error (_("Cannot call the function '%ps' which does not follow the "
 	     "target calling convention."),
 	   styled_string (function_name_style.style (),
-			  get_function_name (funaddr, name_buf,
-					     sizeof (name_buf))));
+			  get_function_name (funaddr, name_buf)));
 
   if (values_type == NULL || values_type->is_stub ())
     values_type = default_return_type;
   if (values_type == NULL)
     {
-      const char *name = get_function_name (funaddr,
-					    name_buf, sizeof (name_buf));
+      const char *name = get_function_name (funaddr, name_buf);
       error (_("'%ps' has unknown return type; "
 	       "cast the call to its declared return type"),
 	     styled_string (function_name_style.style (), name));
@@ -1139,8 +1125,7 @@ call_function_by_hand_dummy (struct value *function,
   if (args.size () < ftype->num_fields ())
     error (_("Too few arguments in function call."));
 
-  infcall_debug_printf ("calling %s", get_function_name (funaddr, name_buf,
-							 sizeof (name_buf)));
+  infcall_debug_printf ("calling %s", get_function_name (funaddr, name_buf));
 
   /* A holder for the inferior status.
      This is only needed while we're preparing the inferior function call.  */
@@ -1679,8 +1664,7 @@ call_function_by_hand_dummy (struct value *function,
 
   if (e.reason < 0)
     {
-      const char *name = get_function_name (funaddr,
-					    name_buf, sizeof (name_buf));
+      const char *name = get_function_name (funaddr, name_buf);
 
       discard_infcall_control_state (inf_status.release ());
 
@@ -1709,8 +1693,7 @@ When the function is done executing, GDB will silently stop."),
 
   if (! target_has_execution ())
     {
-      const char *name = get_function_name (funaddr,
-					    name_buf, sizeof (name_buf));
+      const char *name = get_function_name (funaddr, name_buf);
 
       /* If we try to restore the inferior status,
 	 we'll crash as the inferior is no longer running.  */
@@ -1729,8 +1712,7 @@ When the function is done executing, GDB will silently stop."),
 
   if (call_thread_ptid != inferior_ptid)
     {
-      const char *name = get_function_name (funaddr,
-					    name_buf, sizeof (name_buf));
+      const char *name = get_function_name (funaddr, name_buf);
 
       /* We've switched threads.  This can happen if another thread gets a
 	 signal or breakpoint while our thread was running.
@@ -1758,8 +1740,7 @@ When the function is done executing, GDB will silently stop."),
 
     {
       /* Make a copy as NAME may be in an objfile freed by dummy_frame_pop.  */
-      std::string name = get_function_name (funaddr, name_buf,
-					    sizeof (name_buf));
+      std::string name = get_function_name (funaddr, name_buf);
 
       /* If the inferior call timed out then it will have been interrupted
 	 by a signal, but we want to report this differently to the user,
