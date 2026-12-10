@@ -480,8 +480,7 @@ void
 ui_out::field_core_addr (const char *fldname, struct gdbarch *gdbarch,
 			 CORE_ADDR address)
 {
-  field_string (fldname, print_core_address (gdbarch, address),
-		address_style.style ());
+  field_string (fldname, paddress (gdbarch, address), address_style.style ());
 }
 
 void

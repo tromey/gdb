@@ -190,7 +190,7 @@ proc_with_prefix test_pending_toggle { } {
 
     gdb_test "info breakpoint $bpnum" \
 	[multi_line \
-	     "$bpnum\\s+breakpoint\\s+keep\\s+y\\s+$::hex <foo\[^>\]*> inf 1" \
+	     "$bpnum\\s+breakpoint\\s+keep\\s+y\\s+$::hex\\s+<foo\[^>\]*> inf 1" \
 	     "\\s+stop only in thread 1\\.1" \
 	     "\\s+breakpoint already hit 1 time"] \
 	"check thread-specific breakpoint is no longer pending"
@@ -248,7 +248,7 @@ proc_with_prefix py_test_toggle_thread {} {
 	"change thread on thread-specific breakpoint"
     gdb_test "info breakpoint $bpnum" \
 	[multi_line \
-	     "$bpnum\\s+breakpoint\\s+keep\\s+y\\s+$::hex <foo\[^>\]*> inf 2" \
+	     "$bpnum\\s+breakpoint\\s+keep\\s+y\\s+$::hex\\s+<foo\[^>\]*> inf 2" \
 	     "\\s+stop only in thread 2\\.1"] \
 	"check thread-specific breakpoint now has a location"
 

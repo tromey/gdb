@@ -66,22 +66,13 @@ def info_proc_mappings():
     result.sort(key=lambda x: x.start)
     for r in result:
         sz = r.end - r.start
-        if ptr_size == 4:
-            t = (
-                "0x%08x" % r.start,
-                "0x%08x" % r.end,
-                "0x%-8x" % sz,
-                "0x%-8x" % r.offset,
-                "%s" % r.filename,
-            )
-        else:
-            t = (
-                "0x%016x" % r.start,
-                "0x%016x" % r.end,
-                "0x%-16x" % sz,
-                "0x%-16x" % r.offset,
-                "%s" % r.filename,
-            )
+        t = (
+            "0x%x" % r.start,
+            "0x%x" % r.end,
+            "0x%-8x" % sz,
+            "0x%-8x" % r.offset,
+            "%s" % r.filename,
+        )
         print(format_str % t)
 
 

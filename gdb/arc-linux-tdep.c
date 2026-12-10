@@ -520,12 +520,12 @@ arc_linux_skip_solib_resolver (struct gdbarch *gdbarch, CORE_ADDR pc)
 	{
 	  CORE_ADDR res_addr = resolver.value_address ();
 	  arc_linux_debug_printf ("pc = %s, resolver at %s",
-				  print_core_address (gdbarch, pc),
-				  print_core_address (gdbarch, res_addr));
+				  paddress (gdbarch, pc),
+				  paddress (gdbarch, res_addr));
 	}
       else
 	arc_linux_debug_printf ("pc = %s, no resolver found",
-				print_core_address (gdbarch, pc));
+				paddress (gdbarch, pc));
     }
 
   if (resolver.minsym != nullptr && resolver.value_address () == pc)

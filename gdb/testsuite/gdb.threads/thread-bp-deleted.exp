@@ -80,7 +80,7 @@ proc check_for_thread_specific_breakpoint { testname bpnum expected } {
     gdb_test_multiple "info breakpoints" $testname {
 	-re "^(\[^\r\n\]+)\r\n" {
 	    set line $expect_out(1,string)
-	    if { [regexp "$bpnum\\s+breakpoint\[^\r\n\]+ $::hex in main\
+	    if { [regexp "$bpnum\\s+breakpoint\[^\r\n\]+ $::hex\\s+in main\
 			  at \[^\r\n\]+" $line] } {
 		set saw_thread_specific_bp true
 	    }

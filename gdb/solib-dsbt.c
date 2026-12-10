@@ -217,16 +217,14 @@ dsbt_print_loadmap (struct int_elf32_dsbt_loadmap *map)
 
       for (i = 0; i < map->nsegs; i++)
 	gdb_printf ("%s:%s -> %s:%s\n",
-		    print_core_address (current_inferior ()->arch (),
-					map->segs[i].p_vaddr),
-		    print_core_address (current_inferior ()->arch (),
-					(map->segs[i].p_vaddr
-					 + map->segs[i].p_memsz)),
-		    print_core_address (current_inferior ()->arch (),
-					map->segs[i].addr),
-		    print_core_address (current_inferior ()->arch (),
-					(map->segs[i].addr
-					 + map->segs[i].p_memsz)));
+		    paddress (current_inferior ()->arch (),
+			      map->segs[i].p_vaddr),
+		    paddress (current_inferior ()->arch (),
+			      map->segs[i].p_vaddr + map->segs[i].p_memsz),
+		    paddress (current_inferior ()->arch (),
+			      map->segs[i].addr),
+		    paddress (current_inferior ()->arch (),
+			      map->segs[i].addr + map->segs[i].p_memsz));
     }
 }
 

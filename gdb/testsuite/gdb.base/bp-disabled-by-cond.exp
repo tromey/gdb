@@ -96,7 +96,7 @@ proc run_test { hit_cond } {
     # Check the b/p is indeed marked as disabled (based on its condition).
     gdb_test "info breakpoint $cond_bp_num" \
 	[multi_line \
-	     "\r\n$cond_bp_num\\.1\\s+N\\*\\s+$::hex in main at \[^\r\n\]+" \
+	     "\r\n$cond_bp_num\\.1\\s+N\\*\\s+$::hex +in main at \[^\r\n\]+" \
 	     "\\(\\*\\): Breakpoint condition is invalid at this location\\."] \
 	"conditional breakpoint is disabled based on condition"
 
@@ -151,7 +151,7 @@ proc run_test { hit_cond } {
     # just the hit counter line that we need to append or not.
     set re_list \
 	[list \
-	     "$cond_bp_num\\s+breakpoint\\s+keep\\s+y\\s+$::hex in main at \[^\r\n\]+:$::cond_bp_line" \
+	     "$cond_bp_num\\s+breakpoint\\s+keep\\s+y\\s+$::hex +in main at \[^\r\n\]+:$::cond_bp_line" \
 	     "\\s+stop only if lib_global == $lib_global_val$evals_re"]
     if { $hit_cond } {
 	lappend re_list "\\s+breakpoint already hit 1 time"
@@ -185,7 +185,7 @@ proc run_test { hit_cond } {
     # condition.
     gdb_test "info breakpoint $cond_bp_num" \
 	[multi_line \
-	     "\r\n$cond_bp_num\\.1\\s+N\\*\\s+$::hex in main at \[^\r\n\]+" \
+	     "\r\n$cond_bp_num\\.1\\s+N\\*\\s+$::hex +in main at \[^\r\n\]+" \
 	     "\\(\\*\\): Breakpoint condition is invalid at this location\\."] \
 	"conditional breakpoint is again disabled based on condition"
 

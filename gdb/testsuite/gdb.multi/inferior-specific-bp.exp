@@ -155,7 +155,7 @@ proc check_info_breakpoints { testname bp_number expected_loc_count } {
 	    exp_continue
 	}
 
-	-re "^$bp_number\\.\[123\]\\s+y\\s+ $::hex in foo at \[^\r\n\]+(?: inf \[12\])?\r\n" {
+	-re "^$bp_number\\.\[123\]\\s+y\\s+ $::hex\\s+in foo at \[^\r\n\]+(?: inf \[12\])?\r\n" {
 	    incr location_count
 	    exp_continue
 	}

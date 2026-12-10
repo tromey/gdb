@@ -2822,7 +2822,7 @@ maintenance_print_record_instruction (const char *args, int from_tty)
 	      gdb_byte *b = entry.get_loc ();
 	      gdb_printf ("%d bytes of memory at address %s changed from:",
 			  mem.len,
-			  print_core_address (arch, mem.addr));
+			  paddress (arch, mem.addr));
 	      for (int i = 0; i < mem.len; i++)
 		gdb_printf (" %02x", b[i]);
 	      gdb_printf ("\n");

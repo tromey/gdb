@@ -758,7 +758,7 @@ arc_push_dummy_call (struct gdbarch *gdbarch, struct value *function,
       regcache_cooked_write_unsigned (regcache, arg_reg, struct_addr);
 
       arc_debug_printf ("struct return address %s passed in R%d",
-			print_core_address (gdbarch, struct_addr), arg_reg);
+			paddress (gdbarch, struct_addr), arg_reg);
 
       arg_reg++;
     }

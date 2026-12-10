@@ -137,7 +137,7 @@ proc_with_prefix set-break {resolver_attr resolver_debug final_debug} {
 	gdb_test "break gnu_ifunc" \
 	    "Breakpoint $decimal at gnu-indirect-function resolver at $hex"
 	gdb_test "info breakpoints" \
-	    "$decimal${ws}STT_GNU_IFUNC resolver${ws}keep${ws}y${ws}$hex <${gnu_ifunc_resolver}>"
+	    "$decimal${ws}STT_GNU_IFUNC resolver${ws}keep${ws}y${ws}$hex${ws}<${gnu_ifunc_resolver}>"
 
 	# Make the breakpoint conditional on a condition that always
 	# fails.  This is so that when the ifunc-resolver breakpoint
@@ -183,7 +183,7 @@ proc_with_prefix set-break {resolver_attr resolver_debug final_debug} {
 		}
 	    }
 	    gdb_test "break gnu_ifunc" "Breakpoint .* at $hex: file .*$final_src, line $lineno\\."
-	    set location "$decimal${ws}breakpoint${ws}keep${ws}y${ws}$hex in final at .*$final_src:$lineno"
+	    set location "$decimal${ws}breakpoint${ws}keep${ws}y${ws}$hex${ws}in final at .*$final_src:$lineno"
 	}
 
 	# The first location here is for the breakpoint that was set

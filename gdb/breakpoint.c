@@ -10029,8 +10029,8 @@ ranged_breakpoint::print_one_detail (struct ui_out *uiout) const
 
   uiout->text ("\taddress range: ");
   stb.printf ("[%s, %s]",
-	      print_core_address (bl.gdbarch, address_start),
-	      print_core_address (bl.gdbarch, address_end));
+	      paddress (bl.gdbarch, address_start),
+	      paddress (bl.gdbarch, address_end));
   uiout->field_stream ("addr", stb);
   uiout->text ("\n");
 }

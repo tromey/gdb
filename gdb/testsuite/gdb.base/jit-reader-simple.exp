@@ -116,7 +116,7 @@ proc jit_test_reread {standalone change_addr} {
 			     "get address of __jit_debug_descriptor"]
 
 	gdb_test "maint info breakpoints" \
-	    "jit events\[ \]+keep y   $hex <__jit_debug_register_code>.*" \
+	    "jit events\[ \]+keep y   $hex +<__jit_debug_register_code>.*" \
 	    "maint info breakpoints shows jit breakpoint"
     }
 
@@ -151,7 +151,7 @@ proc jit_test_reread {standalone change_addr} {
 	# This used to crash in the JIT-in-shared-library case:
 	# https://sourceware.org/bugzilla/show_bug.cgi?id=11094
 	gdb_test "maint info breakpoints" \
-	    "jit events\[ \]+keep y   $hex <__jit_debug_register_code>.*" \
+	    "jit events\[ \]+keep y   $hex +<__jit_debug_register_code>.*" \
 	    "maint info breakpoints shows jit breakpoint"
     }
 
@@ -187,7 +187,7 @@ with_test_prefix "two JITers" {
     set num_bps 0
     set ws "\[ \t\]+"
     gdb_test_multiple "maint info breakpoints" "have two jit breakpoints" {
-	-re "jit events${ws}keep y${ws}$hex <__jit_debug_register_code> inf 1\r\n" {
+	-re "jit events${ws}keep y${ws}$hex${ws}<__jit_debug_register_code> inf 1\r\n" {
 	    incr num_bps
 	    exp_continue
 	}

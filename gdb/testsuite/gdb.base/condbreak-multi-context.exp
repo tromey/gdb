@@ -66,7 +66,7 @@ proc find_location_contexts { } {
 	-re "\r\n$bpnum\\s+breakpoint\\s+keep\\s+y\\s+<MULTIPLE>\\s*\r\n" {
 	    exp_continue
 	}
-	-re "^${bpnum}\.($decimal) ${fill} ${hex} in (A|Base|C)::func${fill}\r\n" {
+	-re "^${bpnum}\.($decimal) ${fill} ${hex} +in (A|Base|C)::func${fill}\r\n" {
 	    set index $expect_out(1,string)
 	    set name $expect_out(2,string)
 	    set loc_name($index) $name

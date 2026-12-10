@@ -1537,7 +1537,7 @@ stap_probe::gen_info_probes_table_values () const
   const char *val = NULL;
 
   if (m_sem_addr != 0)
-    val = print_core_address (this->get_gdbarch (), m_sem_addr);
+    val = paddress (this->get_gdbarch (), m_sem_addr);
 
   return std::vector<const char *> { val };
 }
