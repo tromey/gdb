@@ -3154,44 +3154,6 @@ print_core_address (struct gdbarch *gdbarch, CORE_ADDR address)
     return hex_string_custom (address, 16);
 }
 
-/* Convert a string back into a CORE_ADDR.  */
-CORE_ADDR
-string_to_core_addr (const char *my_string)
-{
-  CORE_ADDR addr = 0;
-
-  if (my_string[0] == '0' && c_tolower (my_string[1]) == 'x')
-    {
-      /* Assume that it is in hex.  */
-      int i;
-
-      for (i = 2; my_string[i] != '\0'; i++)
-	{
-	  if (c_isdigit (my_string[i]))
-	    addr = (my_string[i] - '0') + (addr * 16);
-	  else if (c_isxdigit (my_string[i]))
-	    addr = (c_tolower (my_string[i]) - 'a' + 0xa) + (addr * 16);
-	  else
-	    error (_("invalid hex \"%s\""), my_string);
-	}
-    }
-  else
-    {
-      /* Assume that it is in decimal.  */
-      int i;
-
-      for (i = 0; my_string[i] != '\0'; i++)
-	{
-	  if (c_isdigit (my_string[i]))
-	    addr = (my_string[i] - '0') + (addr * 10);
-	  else
-	    error (_("invalid decimal \"%s\""), my_string);
-	}
-    }
-
-  return addr;
-}
-
 #if GDB_SELF_TEST
 
 static void

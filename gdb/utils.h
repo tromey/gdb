@@ -289,8 +289,6 @@ extern const char *paddress (struct gdbarch *gdbarch, CORE_ADDR addr);
 extern const char *print_core_address (struct gdbarch *gdbarch,
 				       CORE_ADDR address);
 
-extern CORE_ADDR string_to_core_addr (const char *my_string);
-
 extern void fprintf_symbol (struct ui_file *, const char *,
 			    enum language, int);
 

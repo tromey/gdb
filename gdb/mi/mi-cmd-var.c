@@ -118,7 +118,13 @@ mi_cmd_var_create (const char *command, const char *const *argv, int argc)
   else
     {
       var_type = USE_SPECIFIED_FRAME;
-      frameaddr = string_to_core_addr (frame);
+
+      errno = 0;
+      ULONGEST value = strtoulst (frame, nullptr, 0);
+      if (errno != 0)
+	error (_("-var-create: invalid frame: %s"), frame);
+
+      frameaddr = value;
     }
 
   if (varobjdebug)
